@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HospitalManagement | Digital Healthcare Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+        
+        :root { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #020617;
+            color: #f8fafc;
+            min-height: 100vh;
+        }
+
+        .glass-nav {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .glass-card {
+            background: rgba(30, 41, 59, 0.4);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #7dd3fc, #38bdf8, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .btn-glow {
+            background: linear-gradient(135deg, #0ea5e9, #6366f1);
+            transition: all 0.3s ease;
+        }
+
+        .btn-glow:hover {
+            box-shadow: 0 0 20px rgba(14, 165, 233, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .bot-message {
+            background: rgba(56, 189, 248, 0.1);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            border-bottom-left-radius: 4px;
+            color: #f8fafc;
+        }
+
+        .user-message {
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-bottom-right-radius: 4px;
+            color: #f8fafc;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+
+        #chat-bot-container {
+            position: fixed;
+            bottom: 110px;
+            right: 24px;
+            z-index: 1000;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform: translateY(30px) scale(0.9);
+            opacity: 0;
+            pointer-events: none;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        #chat-bot-container.active {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .bot-trigger-wrap {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 1001;
+        }
+
+        .pulse-ring {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            left: -8px;
+            top: -8px;
+            border-radius: 50%;
+            background: #0ea5e9;
+            opacity: 0;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 0.5; }
+            100% { transform: scale(1.4); opacity: 0; }
+        }
+
+        .sheet-container { width: 100%; height: 550px; border: none; border-radius: 16px; overflow: hidden; }
+        .bot-logo-img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+
+        .footer-header {
+            color: white;
+            font-weight: 700;
+            font-size: 0.85rem;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            margin-bottom: 1.5rem;
+        }
+        .footer-text-muted {
+            color: #94a3b8;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+        .footer-social-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #94a3b8;
+            transition: all 0.3s;
+        }
+        .footer-social-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+    </style>
+</head>
+<body class="selection:bg-sky-500/30">
+
+    <header class="fixed top-0 left-0 right-0 z-50 glass-nav">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-sky-500 rounded-xl flex items-center justify-center shadow-lg shadow-sky-500/20">
+                    <i class="fas fa-hospital-user text-white text-lg"></i>
+                </div>
+                <div>
+                    <span class="text-xl font-bold tracking-tight block leading-none">Hospital<span class="text-sky-400">Management</span></span>
+                    <span class="text-[10px] text-slate-500 uppercase tracking-widest font-semibold">Care & Efficiency</span>
+                </div>
+            </div>
+            
+            <nav class="flex flex-wrap justify-center gap-4 md:gap-8 text-xs md:text-sm font-semibold text-slate-400">
+                <a href="#home" class="hover:text-sky-400 transition-colors uppercase tracking-wider">Home</a>
+                <a href="#features" class="hover:text-sky-400 transition-colors uppercase tracking-wider">Features</a>
+                <a href="#specialized-care" class="hover:text-sky-400 transition-colors uppercase tracking-wider">Departments</a>
+                <a href="javascript:void(0)" onclick="toggleBot()" class="hover:text-sky-400 transition-colors uppercase tracking-wider">Help Center</a>
+                <a href="https://hospital-m-app.streamlit.app/" target="_blank" class="hover:text-sky-400 transition-colors uppercase tracking-wider">Analysis</a>
+                <button onclick="checkAuth()" class="hover:text-sky-400 transition-colors focus:outline-none uppercase tracking-wider">Admin Records</button>
+            </nav>
+        </div>
+    </header>
+
+    <section id="home" class="relative pt-48 pb-12 px-6 overflow-hidden">
+        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full opacity-20 pointer-events-none">
+            <div class="absolute top-20 left-1/4 w-96 h-96 bg-sky-500/30 blur-[120px] rounded-full"></div>
+            <div class="absolute bottom-20 right-1/4 w-96 h-96 bg-indigo-500/30 blur-[120px] rounded-full"></div>
+        </div>
+
+        <div class="max-w-4xl mx-auto text-center relative z-10">
+            <h1 class="text-6xl lg:text-8xl font-black mb-8 leading-[1.1] tracking-tight">
+                Modern Health <br/>
+                <span class="gradient-text">Management.</span>
+            </h1>
+            <p class="text-xl text-slate-400 mb-12 leading-relaxed max-w-2xl mx-auto">
+                Welcome to HospitalManagement. We provide an intelligent ecosystem bridging patient care and data management.
+            </p>
+            <div class="flex flex-wrap justify-center gap-5">
+                <a href="#specialized-care" class="btn-glow px-10 py-5 rounded-2xl font-bold text-white flex items-center gap-3">View Departments <i class="fas fa-arrow-right"></i></a>
+                <button onclick="toggleBot()" class="px-10 py-5 rounded-2xl font-bold text-white bg-white/5 border border-white/10 hover:bg-white/10 transition-all">Book Appointment</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- NEW SECTION: KEY FEATURES -->
+    <section id="features" class="py-24 px-6 relative z-10 bg-slate-950/30">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-5xl font-bold mb-4">Core <span class="text-sky-400">Features</span></h2>
+                <p class="text-slate-400">Streamlining medical operations with cutting-edge technology.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="glass-card p-8 hover:border-sky-500/40 transition-all duration-300 group">
+                    <div class="w-14 h-14 bg-sky-500/10 rounded-2xl flex items-center justify-center mb-6 border border-sky-500/20 group-hover:bg-sky-500 group-hover:text-white transition-all">
+                        <i class="fas fa-calendar-alt text-2xl text-sky-400 group-hover:text-white"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Smart Scheduling</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">Automated appointment booking through our MedAssistant AI, reducing wait times and optimizing doctor schedules.</p>
+                </div>
+                <div class="glass-card p-8 hover:border-indigo-500/40 transition-all duration-300 group">
+                    <div class="w-14 h-14 bg-indigo-500/10 rounded-2xl flex items-center justify-center mb-6 border border-indigo-500/20 group-hover:bg-indigo-500 group-hover:text-white transition-all">
+                        <i class="fas fa-file-medical text-2xl text-indigo-400 group-hover:text-white"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Unified Records</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">Centralized cloud storage for patient data, accessible only to authorized administrators for secure management.</p>
+                </div>
+                <div class="glass-card p-8 hover:border-emerald-500/40 transition-all duration-300 group">
+                    <div class="w-14 h-14 bg-emerald-500/10 rounded-2xl flex items-center justify-center mb-6 border border-emerald-500/20 group-hover:bg-emerald-500 group-hover:text-white transition-all">
+                        <i class="fas fa-chart-pie text-2xl text-emerald-400 group-hover:text-white"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Live Analysis</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">Real-time data visualization and operational insights powered by our integrated Streamlit analysis portal.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="specialized-care" class="py-20 px-6 relative z-10">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+            <div class="glass-card p-2 border-sky-500/20">
+                <div class="aspect-video bg-slate-800 rounded-2xl overflow-hidden relative">
+                    <div class="absolute inset-0 bg-gradient-to-tr from-sky-500/20 to-transparent"></div>
+                    <div class="flex h-full items-center justify-center text-sky-500/20">
+                        <i class="fas fa-stethoscope text-[120px]"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="space-y-6">
+                <h2 class="text-4xl font-bold leading-tight">Advanced <span class="text-sky-400">Specialized Care</span></h2>
+                <p class="text-slate-400 leading-relaxed">Our HospitalManagement facility is equipped with state-of-the-art diagnostic tools.</p>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="p-4 bg-white/5 border border-white/10 rounded-xl">
+                        <i class="fas fa-heartbeat text-sky-400 mb-2"></i>
+                        <p class="text-sm font-bold">Cardiology</p>
+                    </div>
+                    <div class="p-4 bg-white/5 border border-white/10 rounded-xl">
+                        <i class="fas fa-brain text-indigo-400 mb-2"></i>
+                        <p class="text-sm font-bold">Neurology</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div id="auth-overlay" class="fixed inset-0 z-[60] hidden flex items-center justify-center p-6">
+        <div class="glass-card max-w-md w-full p-8 border-slate-700 shadow-2xl">
+            <div class="text-center mb-8">
+                <div class="w-16 h-16 bg-sky-500/10 rounded-2xl flex items-center justify-center mx-auto mb-4 text-sky-400 border border-sky-500/20"><i class="fas fa-lock text-2xl"></i></div>
+                <h2 class="text-2xl font-bold">Admin Login</h2>
+            </div>
+            <div class="space-y-4">
+                <input type="text" id="auth-user" placeholder="Username" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-sky-500">
+                <input type="password" id="auth-pass" placeholder="Password" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-sky-500">
+                <div id="auth-error" class="hidden text-red-400 text-xs font-bold text-center">Invalid credentials.</div>
+                <button onclick="attemptLogin()" class="w-full btn-glow py-4 rounded-xl font-bold text-white mt-4">Verify Access</button>
+                <button onclick="closeAuth()" class="w-full text-slate-500 text-xs font-bold hover:text-white">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <section id="data" class="py-24 px-6 bg-slate-950 min-h-screen hidden">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex justify-between items-end mb-12">
+                <h2 class="text-4xl font-bold">Patient Data <span class="text-sky-500">Center</span></h2>
+                <button onclick="logout()" class="text-xs font-bold px-4 py-2 rounded-lg border border-red-500/20 text-red-400">Logout</button>
+            </div>
+            <div class="glass-card p-3 bg-slate-900/60 shadow-2xl border-sky-500/20">
+                <div class="sheet-container">
+                    <iframe id="sheet-iframe" src="https://docs.google.com/spreadsheets/d/e/2PACX-1vSLuR6t-1fh_kOp2qaYb04P36Wv8UYnk1YbW4KmPzFHk0iHAwE-HVmKiqfyCjMtFzNeIf5gf82flD9g/pubhtml?widget=true&amp;headers=false" class="w-full h-full rounded-xl"></iframe>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="bg-[#020617] pt-20 pb-10 px-8 border-t border-slate-900">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
+                <div class="space-y-6">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-sky-500 rounded-lg flex items-center justify-center shadow-lg">
+                            <i class="fas fa-hospital-user text-white"></i>
+                        </div>
+                        <span class="text-2xl font-bold text-white tracking-tight">Hospital<span class="text-sky-400">Management</span></span>
+                    </div>
+                    <p class="footer-text-muted max-w-xs">
+                        Setting the standard in digital healthcare. Providing compassionate care and advanced medical technology since 2010.
+                    </p>
+                    <div class="flex gap-3">
+                        <a href="#" class="footer-social-btn"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="footer-social-btn"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="footer-social-btn"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="footer-header">Quick Links</h4>
+                    <ul class="space-y-4">
+                        <li><a href="#home" class="footer-text-muted hover:text-white transition-colors">Home Dashboard</a></li>
+                        <li><a href="#features" class="footer-text-muted hover:text-white transition-colors">Key Features</a></li>
+                        <li><a href="#specialized-care" class="footer-text-muted hover:text-white transition-colors">Our Departments</a></li>
+                        <li><button onclick="toggleBot()" class="footer-text-muted hover:text-white transition-colors text-left">Book Appointment</button></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="footer-header">Services</h4>
+                    <ul class="space-y-4">
+                        <li><a href="#" class="footer-text-muted hover:text-white transition-colors">Cardiology Clinic</a></li>
+                        <li><a href="#" class="footer-text-muted hover:text-white transition-colors">Neurology Center</a></li>
+                        <li><a href="#" class="footer-text-muted hover:text-white transition-colors">Pediatric Care</a></li>
+                        <li><a href="#" class="footer-text-muted hover:text-white transition-colors">Emergency 24/7</a></li>
+                        <li><a href="#" class="footer-text-muted hover:text-white transition-colors">Diagnostic Lab</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="footer-header">Contact Us</h4>
+                    <ul class="space-y-5">
+                        <li class="flex items-start gap-3">
+                            <i class="fas fa-map-marker-alt text-sky-400 mt-1 text-sm"></i>
+                            <span class="footer-text-muted">123 Medical Plaza,<br>Health City, NY 10001</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i class="fas fa-phone-alt text-sky-400 text-sm"></i>
+                            <span class="footer-text-muted">+1 (800) 555-CARE</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i class="fas fa-envelope text-sky-400 text-sm"></i>
+                            <span class="footer-text-muted">support@hospitalmgmt.com</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="pt-8 border-t border-slate-900 flex flex-col md:flex-row justify-between items-center gap-4">
+                <p class="text-[11px] font-bold text-slate-500 uppercase tracking-widest">
+                    &copy; 2024 HOSPITALMANAGEMENT SYSTEM. ALL RIGHTS RESERVED.
+                </p>
+                <div class="flex gap-8 text-[11px] font-bold text-slate-500 uppercase tracking-widest">
+                    <a href="#" class="hover:text-white transition-colors">Privacy Policy</a>
+                    <a href="#" class="hover:text-white transition-colors">Terms of Use</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <div id="chat-bot-container" class="w-[340px] h-auto max-h-[500px] glass-card bg-slate-900/95 border-sky-500/30 flex flex-col overflow-hidden">
+        <div class="p-4 border-b border-white/10 flex justify-between items-center bg-sky-500/10">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center shadow-lg overflow-hidden">
+                    <img src="logo.png" alt="Bot" class="bot-logo-img" onerror="this.src='https://via.placeholder.com/40?text=B'">
+                </div>
+                <div>
+                    <p class="font-bold text-xs">MedAssistant AI</p>
+                    <p class="text-[9px] text-sky-400 uppercase font-bold">Live Assistance</p>
+                </div>
+            </div>
+            <button onclick="toggleBot()" class="text-slate-400 hover:text-white p-1 text-sm"><i class="fas fa-times"></i></button>
+        </div>
+
+        <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3 custom-scrollbar bg-slate-950/20 min-h-[150px]">
+            <div class="bot-message p-3 rounded-xl max-w-[90%] text-[13px] leading-snug">
+                Welcome back! How can we assist you with your health management today?
+            </div>
+            <div id="welcome-options" class="grid grid-cols-1 gap-2 mt-1">
+                <button onclick="startBooking()" class="text-left p-3 bg-white/5 border border-white/10 rounded-xl text-[12px] font-semibold hover:border-sky-500/50 flex items-center gap-2 transition-all">
+                    <i class="fas fa-calendar-check text-sky-400 w-4"></i> Quick Booking
+                </button>
+                <button onclick="checkDoctors()" class="text-left p-3 bg-white/5 border border-white/10 rounded-xl text-[12px] font-semibold hover:border-indigo-500/50 flex items-center gap-2 transition-all">
+                    <i class="fas fa-user-md text-indigo-400 w-4"></i> Doctors List
+                </button>
+                <button onclick="showLocation()" class="text-left p-3 bg-white/5 border border-white/10 rounded-xl text-[12px] font-semibold hover:border-emerald-500/50 flex items-center gap-2 transition-all">
+                    <i class="fas fa-map-pin text-emerald-400 w-4"></i> Our Location
+                </button>
+            </div>
+        </div>
+
+        <div id="chat-input-area" class="p-3 border-t border-white/10 hidden bg-slate-900/50">
+            <div class="flex gap-2">
+                <input type="text" id="bot-text-input" placeholder="Type..." class="flex-1 bg-slate-800/50 border border-slate-700 rounded-lg px-3 py-2 text-[13px] focus:outline-none focus:border-sky-500 text-white">
+                <button id="send-btn" class="w-10 h-10 rounded-lg bg-sky-500 flex items-center justify-center text-white text-sm"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <div class="bot-trigger-wrap">
+        <div class="pulse-ring"></div>
+        <button id="bot-toggle" onclick="toggleBot()" class="w-14 h-14 rounded-full bg-sky-500 flex items-center justify-center text-white shadow-2xl relative z-10 overflow-hidden hover:scale-110 transition-transform">
+            <div id="bot-icon-svg-wrap" class="w-full h-full p-2">
+                <img src="logo.png" alt="Logo" class="bot-logo-img" onerror="this.src='https://via.placeholder.com/60?text=H'">
+            </div>
+            <i id="bot-close-icon" class="fas fa-times hidden text-xl"></i>
+        </button>
+    </div>
+
+    <script>
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyg8ZKENkEIfwwk3HRkkR9O3ls7DVS96qX60sXUWm449zONnfma1dA3GKG30mn155k/exec";
+        const ADMIN_USER = "admin";
+        const ADMIN_PASS = "1234";
+
+        let isLoggedIn = false;
+        function checkAuth() { 
+            if (isLoggedIn) { document.getElementById('data').scrollIntoView({ behavior: 'smooth' }); } 
+            else { document.getElementById('auth-overlay').classList.remove('hidden'); document.body.style.overflow = 'hidden'; }
+        }
+        function closeAuth() { document.getElementById('auth-overlay').classList.add('hidden'); document.body.style.overflow = 'auto'; }
+        function attemptLogin() {
+            const u = document.getElementById('auth-user').value;
+            const p = document.getElementById('auth-pass').value;
+            if (u === ADMIN_USER && p === ADMIN_PASS) {
+                isLoggedIn = true; closeAuth();
+                document.getElementById('data').classList.remove('hidden');
+                document.getElementById('data').scrollIntoView({ behavior: 'smooth' });
+            } else { document.getElementById('auth-error').classList.remove('hidden'); }
+        }
+        function logout() { isLoggedIn = false; document.getElementById('data').classList.add('hidden'); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+        function toggleBot() {
+            const container = document.getElementById('chat-bot-container');
+            const botIconWrap = document.getElementById('bot-icon-svg-wrap');
+            const closeIcon = document.getElementById('bot-close-icon');
+            const pulse = document.querySelector('.pulse-ring');
+            const isActive = container.classList.toggle('active');
+            if(isActive) { botIconWrap.classList.add('hidden'); closeIcon.classList.remove('hidden'); pulse.style.display = 'none'; } 
+            else { botIconWrap.classList.remove('hidden'); closeIcon.classList.add('hidden'); pulse.style.display = 'block'; }
+        }
+
+        const chatMessages = document.getElementById('chat-messages');
+        const welcomeOptions = document.getElementById('welcome-options');
+        const inputArea = document.getElementById('chat-input-area');
+        const textInput = document.getElementById('bot-text-input');
+        const sendBtn = document.getElementById('send-btn');
+
+        let bookingStep = 0;
+        let bookingData = {};
+
+        function addMessage(text, isBot = true) {
+            const div = document.createElement('div');
+            div.className = `${isBot ? 'bot-message' : 'user-message ml-auto'} p-3 rounded-xl max-w-[90%] text-[13px] shadow-sm leading-snug`;
+            div.innerText = text;
+            chatMessages.appendChild(div);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function startBooking() {
+            welcomeOptions.classList.add('hidden');
+            addMessage("Booking initiated. Patient name?", true);
+            inputArea.classList.remove('hidden');
+            bookingStep = 1;
+        }
+
+        function checkDoctors() {
+            welcomeOptions.classList.add('hidden');
+            addMessage("Available Specialist List:", true);
+            setTimeout(() => {
+                addMessage("• Dr. Smith (Cardio)\n• Dr. Sarah (Neuro)\n• Dr. Emily (Peds)", true);
+                showReset();
+            }, 500);
+        }
+
+        function showLocation() {
+            welcomeOptions.classList.add('hidden');
+            addMessage("📍 123 Healthcare Plaza, NY 10001", true);
+            showReset();
+        }
+
+        function showDeptOptions() {
+            const depts = ['Cardiology', 'Neurology', 'Pediatrics'];
+            const container = document.createElement('div');
+            container.className = "flex flex-wrap gap-2 mt-2";
+            
+            depts.forEach(dept => {
+                const btn = document.createElement('button');
+                btn.className = "px-3 py-2 bg-white/5 border border-white/10 rounded-lg text-[11px] font-bold hover:bg-sky-500/20 transition-all";
+                btn.innerText = dept;
+                btn.onclick = () => selectDept(dept);
+                container.appendChild(btn);
+            });
+            
+            chatMessages.appendChild(container);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function selectDept(dept) {
+            const lastChild = chatMessages.lastElementChild;
+            if (lastChild && lastChild.tagName === 'DIV') lastChild.remove();
+            bookingData.dept = dept;
+            addMessage(`Preferred Date? (DD/MM)`, true);
+            inputArea.classList.remove('hidden');
+            bookingStep = 3;
+        }
+
+        sendBtn.onclick = () => {
+            const val = textInput.value.trim();
+            if(!val) return;
+            addMessage(val, false);
+            textInput.value = '';
+            
+            if(bookingStep === 1) {
+                bookingData.name = val;
+                inputArea.classList.add('hidden');
+                addMessage(`Select Department:`, true);
+                showDeptOptions(); 
+                bookingStep = 2;
+            } else if(bookingStep === 3) {
+                bookingData.date = val;
+                bookingStep = 0;
+                inputArea.classList.add('hidden');
+                saveToCloud(bookingData);
+            }
+        };
+
+        async function saveToCloud(data) {
+            addMessage("⏳ Saving...", true);
+            try {
+                await fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", body: JSON.stringify(data) });
+                addMessage("✅ Booking Confirmed!", true);
+                document.getElementById('sheet-iframe').src += '';
+                showReset();
+            } catch (err) { addMessage("⚠️ Save failed.", true); showReset(); }
+        }
+
+        function showReset() {
+            const btn = document.createElement('button');
+            btn.className = "w-full p-2 mt-2 text-[11px] font-bold text-sky-400 border border-sky-400/20 rounded-lg hover:bg-sky-400/5 transition-all";
+            btn.innerText = "Main Menu";
+            btn.onclick = () => {
+                chatMessages.innerHTML = '';
+                addMessage("How can we assist you with your health management today?", true);
+                welcomeOptions.classList.remove('hidden');
+                chatMessages.appendChild(welcomeOptions);
+                inputArea.classList.add('hidden');
+                bookingStep = 0;
+                bookingData = {};
+            };
+            chatMessages.appendChild(btn);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+    </script>
+</body>
+</html>
